@@ -35,6 +35,7 @@ h1 {
   font-size: 14px;
   color: #c9cfdb;
   margin: 12px 0;
+  height: 20px;
 }
 
 .board {
@@ -46,12 +47,14 @@ h1 {
   grid-template-rows: repeat(6, 1fr);
   gap: 6px;
   aspect-ratio: 7 / 6;
+  box-shadow: 0 8px 24px rgba(0,0,0,0.4);
 }
 
 .cell {
   background: #1b1f2a;
   border-radius: 50%;
   position: relative;
+  overflow: hidden;
   cursor: pointer;
 }
 
@@ -59,7 +62,26 @@ h1 {
   position: absolute;
   inset: 6%;
   border-radius: 50%;
+  animation: drop 0.45s cubic-bezier(0.5, 0, 0.6, 1);
 }
 
-.chip.red { background: #d94c4c; }
-.chip.yellow { background: #e8c547; }
+.chip.red {
+  background: radial-gradient(circle at 35% 30%, #ee6a6a, #b53333);
+  box-shadow: inset 0 -3px 6px rgba(0,0,0,0.3);
+}
+
+.chip.yellow {
+  background: radial-gradient(circle at 35% 30%, #f5d96b, #c8a31a);
+  box-shadow: inset 0 -3px 6px rgba(0,0,0,0.3);
+}
+
+.chip.win {
+  outline: 3px solid #fff;
+  outline-offset: -3px;
+}
+
+@keyframes drop {
+  0% { transform: translateY(var(--drop-from, -600%)); }
+  80% { transform: translateY(4%); }
+  100% { transform: translateY(0); }
+}
