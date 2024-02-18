@@ -8,7 +8,16 @@
 <body>
 <div class="wrap">
   <h1>connect four</h1>
-  <button id="reset">new game</button>
+  <div class="controls">
+    <label>
+      mode
+      <select id="mode">
+        <option value="local">two players</option>
+        <option value="ai" selected>vs ai</option>
+      </select>
+    </label>
+    <button id="reset">new game</button>
+  </div>
   <div class="status" id="status">red to move</div>
   <div class="board" id="board"></div>
 </div>

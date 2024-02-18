@@ -1,13 +1,15 @@
-// connect four. red vs yellow, two-player local. detects 4-in-a-row in
-// horizontal, vertical, and both diagonals. chips drop with an animation.
+// connect four with a minimax + alpha-beta ai.
+// red is the human, yellow is the ai when mode = "vs ai".
 
 const COLS = 7;
 const ROWS = 6;
 const RED = 1;
 const YEL = 2;
+const AI_DEPTH = 4;
 
 const boardEl = document.getElementById('board');
 const statusEl = document.getElementById('status');
+const modeEl = document.getElementById('mode');
 const resetBtn = document.getElementById('reset');
 
 let board = [];
@@ -59,6 +61,11 @@ function lowestEmpty(b, col) {
 
 function handleClick(col) {
   if (gameOver || busy) return;
+  if (modeEl.value === 'ai' && current === YEL) return;
+  dropAndContinue(col);
+}
+
+function dropAndContinue(col) {
   const row = lowestEmpty(board, col);
   if (row < 0) return;
   busy = true;
@@ -82,6 +89,10 @@ function handleClick(col) {
     current = current === RED ? YEL : RED;
     updateStatus();
     busy = false;
+    if (modeEl.value === 'ai' && current === YEL && !gameOver) {
+      busy = true;
+      setTimeout(aiMove, 200);
+    }
   });
 }
 
@@ -102,6 +113,18 @@ function highlightWin(cells) {
     if (chip) chip.classList.add('win');
   }
 }
+
+function aiMove() {
+  const move = bestMove(board, AI_DEPTH);
+  if (move == null) { busy = false; return; }
+  busy = false;
+  dropAndContinue(move);
+}
+
+resetBtn.addEventListener('click', newGame);
+modeEl.addEventListener('change', newGame);
+
+// ---- game logic ----
 
 function isFull(b) {
   for (let c = 0; c < COLS; c++) if (b[0][c] === 0) return false;
@@ -129,6 +152,121 @@ function findWin(b, p) {
   return null;
 }
 
-resetBtn.addEventListener('click', newGame);
+function legalMoves(b) {
+  const moves = [];
+  // center-out order helps alpha-beta prune sooner
+  const order = [3, 2, 4, 1, 5, 0, 6];
+  for (const c of order) {
+    if (b[0][c] === 0) moves.push(c);
+  }
+  return moves;
+}
+
+function makeMove(b, col, p) {
+  const r = lowestEmpty(b, col);
+  if (r < 0) return -1;
+  b[r][col] = p;
+  return r;
+}
+
+function undoMove(b, col, row) {
+  b[row][col] = 0;
+}
+
+function evalWindow(win, p) {
+  let mine = 0, theirs = 0;
+  const opp = p === RED ? YEL : RED;
+  for (const v of win) {
+    if (v === p) mine++;
+    else if (v === opp) theirs++;
+  }
+  if (mine && theirs) return 0;
+  if (mine === 4) return 100000;
+  if (theirs === 4) return -100000;
+  if (mine === 3) return 50;
+  if (mine === 2) return 5;
+  if (theirs === 3) return -80;
+  if (theirs === 2) return -4;
+  return 0;
+}
+
+function evaluate(b, p) {
+  let score = 0;
+  for (let r = 0; r < ROWS; r++) {
+    if (b[r][3] === p) score += 3;
+    else if (b[r][3] !== 0) score -= 3;
+  }
+  for (let r = 0; r < ROWS; r++) {
+    for (let c = 0; c <= COLS - 4; c++) {
+      const w = [b[r][c], b[r][c+1], b[r][c+2], b[r][c+3]];
+      score += evalWindow(w, p);
+    }
+  }
+  for (let c = 0; c < COLS; c++) {
+    for (let r = 0; r <= ROWS - 4; r++) {
+      const w = [b[r][c], b[r+1][c], b[r+2][c], b[r+3][c]];
+      score += evalWindow(w, p);
+    }
+  }
+  for (let r = 0; r <= ROWS - 4; r++) {
+    for (let c = 0; c <= COLS - 4; c++) {
+      const w = [b[r][c], b[r+1][c+1], b[r+2][c+2], b[r+3][c+3]];
+      score += evalWindow(w, p);
+    }
+  }
+  for (let r = 3; r < ROWS; r++) {
+    for (let c = 0; c <= COLS - 4; c++) {
+      const w = [b[r][c], b[r-1][c+1], b[r-2][c+2], b[r-3][c+3]];
+      score += evalWindow(w, p);
+    }
+  }
+  return score;
+}
+
+function minimax(b, depth, alpha, beta, maximizing, aiPlayer) {
+  const opp = aiPlayer === RED ? YEL : RED;
+
+  if (findWin(b, aiPlayer)) return [null, 1000000 + depth];
+  if (findWin(b, opp)) return [null, -1000000 - depth];
+  if (isFull(b) || depth === 0) return [null, evaluate(b, aiPlayer)];
+
+  const moves = legalMoves(b);
+  let bestCol = moves[0];
+
+  if (maximizing) {
+    let value = -Infinity;
+    for (const col of moves) {
+      const row = makeMove(b, col, aiPlayer);
+      const [, score] = minimax(b, depth - 1, alpha, beta, false, aiPlayer);
+      undoMove(b, col, row);
+      if (score > value) {
+        value = score;
+        bestCol = col;
+      }
+      alpha = Math.max(alpha, value);
+      if (alpha >= beta) break;
+    }
+    return [bestCol, value];
+  } else {
+    let value = Infinity;
+    for (const col of moves) {
+      const row = makeMove(b, col, opp);
+      const [, score] = minimax(b, depth - 1, alpha, beta, true, aiPlayer);
+      undoMove(b, col, row);
+      if (score < value) {
+        value = score;
+        bestCol = col;
+      }
+      beta = Math.min(beta, value);
+      if (alpha >= beta) break;
+    }
+    return [bestCol, value];
+  }
+}
+
+function bestMove(b, depth) {
+  const [col] = minimax(b, depth, -Infinity, Infinity, true, YEL);
+  return col;
+}
 
 newGame();
