@@ -20,6 +20,7 @@ h1 {
   font-weight: 500;
   font-size: 24px;
   margin: 0 0 16px;
+  letter-spacing: 0.5px;
 }
 
 .controls {
@@ -49,12 +50,38 @@ h1 {
   cursor: pointer;
 }
 
+.controls button:hover {
+  background: #323a4f;
+}
+
 .status {
   font-size: 14px;
   color: #c9cfdb;
-  margin: 12px 0;
+  margin: 8px 0 12px;
   height: 20px;
 }
+
+.board-shell {
+  position: relative;
+}
+
+.hover-row {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: -2px;
+  height: 36px;
+}
+
+.hover-cell {
+  border-radius: 50%;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+
+.hover-cell.show-red { background: #d94c4c; opacity: 0.55; }
+.hover-cell.show-yellow { background: #e8c547; opacity: 0.55; }
 
 .board {
   background: #2447a8;
@@ -65,6 +92,7 @@ h1 {
   grid-template-rows: repeat(6, 1fr);
   gap: 6px;
   aspect-ratio: 7 / 6;
+  position: relative;
   box-shadow: 0 8px 24px rgba(0,0,0,0.4);
 }
 
@@ -73,7 +101,6 @@ h1 {
   border-radius: 50%;
   position: relative;
   overflow: hidden;
-  cursor: pointer;
 }
 
 .chip {
@@ -103,3 +130,11 @@ h1 {
   80% { transform: translateY(4%); }
   100% { transform: translateY(0); }
 }
+
+.note {
+  margin-top: 14px;
+  font-size: 12px;
+  color: #7a8294;
+}
+
+.cell.hot { cursor: pointer; }

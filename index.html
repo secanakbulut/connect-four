@@ -16,10 +16,25 @@
         <option value="ai" selected>vs ai</option>
       </select>
     </label>
+    <label>
+      difficulty
+      <select id="difficulty">
+        <option value="1">easy</option>
+        <option value="3" selected>medium</option>
+        <option value="4">hard</option>
+      </select>
+    </label>
     <button id="reset">new game</button>
   </div>
+
   <div class="status" id="status">red to move</div>
-  <div class="board" id="board"></div>
+
+  <div class="board-shell">
+    <div class="hover-row" id="hover"></div>
+    <div class="board" id="board"></div>
+  </div>
+
+  <p class="note">click a column to drop. red is you, yellow is the ai when in vs-ai mode.</p>
 </div>
 <script src="game.js"></script>
 </body>
