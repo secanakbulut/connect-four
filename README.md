@@ -1,5 +1,7 @@
 # connect-four
 
+![](docs/screenshot.png)
+
 Classic connect four in the browser. Click a column, the chip drops, first to four in a row wins. You can play locally with a friend or against a small minimax AI.
 
 I built this in a few sittings. The game itself is the easy part, what I actually wanted to mess with was the AI search.
